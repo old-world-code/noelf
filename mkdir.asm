@@ -18,11 +18,11 @@ _start:
     mov rsi, 0o755            	; second argument: directory permissions
     syscall                   	; perform the system call
 
-    ;mov     rdx, message_len    ; write string length
-    ;lea     rsi, [rel message]  ; where to start writing
-    ;mov     rdi, stdout         ; file descriptor
-    ;mov     rax, sys_write      ; sys_write kernel opcode in x86_64
-    ;syscall
+    mov     rdx, message_len    ; write string length
+    lea     rsi, [rel message]  ; where to start writing
+    mov     rdi, stdout         ; file descriptor
+    mov     rax, sys_write      ; sys_write kernel opcode in x86_64
+    syscall
 
     mov rax, sys_exit         	; sys_exit system call number
     xor rdi, rdi              	; Exit code 0
@@ -32,6 +32,6 @@ section .data
 
 dirname:    db "boop", 0x00
 
-;message:    db "created directory", 0x0A, 0x00
-;message_len equ $-message
+message:    db "created directory", 0x0A, 0x00
+message_len equ $-message
 
