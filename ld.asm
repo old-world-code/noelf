@@ -1,12 +1,22 @@
 section .text
 global _start
 
-_start:
-    ; Load argc and argv addresses
-    mov rdi, [rsp]           ; rdi = argc
-    lea rsi, [rsp + 8]      ; rsi = argv
+%define stdout          1
 
-    ; Check argc (at least 2)
+%define sys_write       1
+%define sys_open        2
+%define sys_close       3
+%define sys_lseek       8
+%define sys_mmap        9
+%define sys_munmap      11
+%define sys_exit        60
+
+_start:
+    ; load argc and argv addresses
+    mov rdi, [rsp]           ; rdi = argc
+    lea rsi, [rsp + 8]       ; rsi = argv
+
+    ; check argc (at least 2)
     cmp rdi, 2
     jl  print_usage_and_exit
 
@@ -15,14 +25,14 @@ _start:
     mov [filename], rdx
 
     ; open(filename, O_RDONLY)
-    mov rax, 2              ; sys_open
+    mov rax, sys_open
     mov rdi, [filename]
     xor rsi, rsi            ; O_RDONLY
     syscall
     mov [fd], eax
 
     ; lseek(fd, 0, SEEK_END)
-    mov rax, 8              ; sys_lseek
+    mov rax, sys_lseek
     mov rdi, [fd]
     xor rsi, rsi            ; offset = 0
     mov rdx, 2              ; SEEK_END
@@ -30,14 +40,14 @@ _start:
     mov [size], rax
 
     ; Reset offset to start of file
-    mov rax, 8              ; sys_lseek
+    mov rax, sys_lseek
     mov rdi, [fd]
     xor rsi, rsi            ; offset = 0
     xor rdx, rdx            ; SEEK_SET
     syscall
 
     ; mmap(NULL, size, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE, fd, 0)
-    mov rax, 9              ; sys_mmap
+    mov rax, sys_mmap
     xor rdi, rdi            ; NULL
     mov rsi, [size]         ; size
     mov rdx, 7              ; PROT_READ | PROT_WRITE | PROT_EXEC
@@ -59,39 +69,42 @@ _start:
     call rax
 
     ; munmap(bin, size)
-    mov rax, 11             ; sys_munmap
+    mov rax, sys_munmap
     mov rdi, [bin]          ; bin
     mov rsi, [size]         ; size
     syscall
 
     ; Exit
-    mov rax, 60             ; sys_exit
+    mov rax, sys_exit
     xor rdi, rdi            ; status 0
     syscall
 
 print_usage_and_exit:
-    mov rax, 1              ; sys_write
-    mov rdi, 1              ; stdout
-    mov rsi, usageMessage
-    mov rdx, 26             ; length of usageMessage
+    mov rax, sys_write
+    mov rdi, stdout
+    mov rsi, usage_msg          ; what to print
+    mov rdx, usage_msg.len      ; length of the message
     syscall
-    mov rax, 60             ; sys_exit
-    mov rdi, 1              ; status 1
+    mov rax, sys_exit
+    mov rdi, 1                  ; status 1
     syscall
 
 mmap_failed:
-    mov rax, 1              ; sys_write
-    mov rdi, 1              ; stdout
-    mov rsi, mmapFailedMessage
-    mov rdx, 16             ; length of mmapFailedMessage
+    mov rax, sys_write
+    mov rdi, stdout
+    mov rsi, mmap_fail_msg      ; what to print
+    mov rdx, mmap_fail_msg.len  ; length of the message
     syscall
-    mov rax, 60             ; sys_exit
-    mov rdi, 1              ; status 1
+    mov rax, sys_exit
+    mov rdi, 1                  ; status 1
     syscall
 
 section .data
-    usageMessage db "usage: ld <raw-binary>", 10, 0
-    mmapFailedMessage db "Failed to mmap", 10, 0
+    usage_msg db "usage: ld <raw-binary>", 0xa, 0
+    usage_msg.len equ $ - usage_msg
+
+    mmap_fail_msg db "Failed to mmap", 0xa, 0
+    mmap_fail_msg.len equ $ - mmap_fail_msg
 
 section .bss
     filename resq 1

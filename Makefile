@@ -1,16 +1,20 @@
 build:
-	nasm -f bin -o mkdir.bin mkdir.asm
+	# build the assembly linker
+	nasm -f bin -o mkdir mkdir.asm
 	nasm -f elf64 -o ld.o ld.asm
 	ld -o ld ld.o
 	chmod +x ld
-	#cc -o ld ld.c
+
+	# just for fun, let's build a
+	# C implementation of the same
+	# thing (not required)
+	gcc -o ld2 ld.c
 
 run:
-	./ld mkdir.bin
+	./ld mkdir
 
 clean:
-	rm -rf *.bin *.o ld boop
+	rm -rf *.bin *.o ld ld2 boop
 
 disassemble:
-	ndisasm mkdir.bin
-	ndisasm ld
+	ndisasm mkdir
