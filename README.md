@@ -1,3 +1,3 @@
-# noelf
+# LD
 
 A minimal ld.so for raw binaries.
