@@ -1,7 +1,23 @@
-build:
-	nasm -f elf64 -o ld.o ld.asm
-	ld -o LD ld.o
+SRC = src
+DST = dst
+
+build: LD mkdir rmdir
+
+LD:
+	nasm -f elf64 -o LD.o $(SRC)/LD.asm
+	ld -o LD LD.o
 	chmod +x LD
+	rm LD.o
+
+mkdir:
+	nasm -f bin -o mkdir.bin $(SRC)/mkdir.asm
+
+rmdir:
+	nasm -f bin -o rmdir.bin $(SRC)/rmdir.asm
+
+check: build
+	@./LD mkdir.bin
+	@./LD rmdir.bin
 
 clean:
-	rm -rf *.o LD
+	@rm -rfv *.bin *.o LD
