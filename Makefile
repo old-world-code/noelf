@@ -24,3 +24,7 @@ check: build
 
 clean:
 	@rm -rfv *.bin bin *.o LD
+
+
+.PHONY: db
+db: ; @cat -- README.md
